@@ -36,7 +36,25 @@ h3 i{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:
 h3 i.say{background:var(--pink)}
 .re{grid-column:1/-1;margin-top:4px;font-size:15px;background:var(--chip);border-radius:10px;padding:6px 10px}
 .hear{font:700 11px Rubik,"IBM Plex Sans Thai",sans-serif;color:var(--teal);display:block;margin-bottom:2px}
-.seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--chip);border-radius:14px;padding:4px;margin-bottom:10px}
+.clocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.clk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center}
+.clk b{display:block;font:800 clamp(22px,6vw,30px)/1.1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.clk small{display:block;font-size:13px;color:var(--mut)}
+.clk.mx{background:var(--pink);border-color:var(--pink);color:#fff}.clk.mx small{color:#ffe3f1}
+.next{background:var(--teal);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:6px}
+.next b{font:700 18px Rubik,"IBM Plex Sans Thai",sans-serif}
+.ev{position:relative;padding:4px 0 14px 26px;border-left:3px solid var(--line);margin-left:8px}
+.ev::before{content:"";position:absolute;left:-9px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--pink)}
+.ev.past{opacity:.45}.ev.past::before{border-color:var(--mut)}
+.ev.now::before{background:var(--gold);border-color:var(--gold)}
+.ev .t{font:600 17px Rubik,"IBM Plex Sans Thai",sans-serif}
+.ev .t span{font-weight:400;font-size:14px;color:var(--mut)}
+.ev .z{font-size:15px;font-variant-numeric:tabular-nums}
+.ev .z.main{font-weight:600;color:var(--pink)}
+.ev.now .t::after{content:"ถัดไป";margin-left:8px;font:700 11px Rubik,"IBM Plex Sans Thai",sans-serif;background:var(--gold);color:#2a0a1c;border-radius:6px;padding:2px 6px;vertical-align:2px}
+.bar.plan .search,.bar.plan .chips{display:none}
+@media(max-width:420px){.seg button span{display:none}}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--chip);border-radius:14px;padding:4px;margin-bottom:10px}
 .seg button{border:0;background:none;color:var(--ink);font:700 16px Rubik,"IBM Plex Sans Thai",sans-serif;height:44px;border-radius:11px;cursor:pointer}
 .seg button span{font-weight:500;font-size:13px;opacity:.75}
 .seg button[aria-selected=true]{background:var(--pink);color:#fff}
@@ -83,6 +101,7 @@ h2{font:700 20px Rubik,"IBM Plex Sans Thai",sans-serif;margin:22px 0 10px}
 </header>
 <div class="bar">
   <div class="seg" id="seg" role="tablist" aria-label="โหมด">
+    <button type="button" role="tab" data-m="p">แพลน</button>
     <button type="button" role="tab" data-m="j">ทีละขั้น</button>
     <button type="button" role="tab" data-m="s">ประโยค <span id="nS"></span></button>
     <button type="button" role="tab" data-m="w">คำศัพท์ <span id="nW"></span></button>
@@ -541,14 +560,66 @@ const J=[
 ["es","Al aeropuerto, por favor.","อัล อาเอโรปวยร์โต ปอร์ ฟาบอร์","ไปสนามบิน"],
 ["en","My final destination is Bangkok.","","ปลายทางคือกรุงเทพ"]]]
 ];
+const P=[
+["ขาไป",[
+["2026-11-29T23:30:00+07:00","th","เครื่องออกจากกรุงเทพ","LH 773"],
+["2026-11-30T05:20:00+01:00","de","ถึงมิวนิก","รอต่อเครื่อง 7 ชั่วโมง"],
+["2026-11-30T12:20:00+01:00","de","เครื่องออกจากมิวนิก","LH 520"],
+["2026-11-30T18:05:00-06:00","mx","ถึงเม็กซิโก",""],
+["2026-11-30T20:00:00-06:00","mx","เช็คอิน Airbnb","เข้าได้ตั้งแต่ 15:00 น่าจะถึงราว 2 ทุ่ม",1]]],
+["งานแข่ง",[
+["2026-12-01T00:00:00-06:00","mx","ปิดรับสมัคร","ผู้จัดไม่บอกเวลา",2],
+["2026-12-04T17:00:00-06:00","mx","งานต้อนรับเริ่ม","Constela Café"],
+["2026-12-04T19:15:00-06:00","mx","ประชุมผู้แข่ง","competitor briefing"],
+["2026-12-04T20:00:00-06:00","mx","รับกาแฟไปซ้อม",""],
+["2026-12-05T00:00:00-06:00","mx","วันว่าง","เข้าสนามแข่งไม่ได้",2],
+["2026-12-06T10:00:00-06:00","mx","ต้องไปถึงสนามแข่ง","Frontón Bucareli"],
+["2026-12-06T12:00:00-06:00","mx","เริ่มแข่งรอบแรก",""],
+["2026-12-06T15:30:00-06:00","mx","รอบ 8 คน",""],
+["2026-12-06T17:00:00-06:00","mx","รอบรองชนะเลิศ",""],
+["2026-12-06T17:45:00-06:00","mx","รอบชิงแชมป์โลก",""],
+["2026-12-06T18:00:00-06:00","mx","มอบรางวัล",""],
+["2026-12-06T21:00:00-06:00","mx","ปาร์ตี้หลังงาน","ยังไม่บอกสถานที่"]]],
+["ขากลับ",[
+["2026-12-07T11:00:00-06:00","mx","เช็คเอาท์ Airbnb","ก่อน 11 โมง ขอ late checkout หรือฝากกระเป๋า"],
+["2026-12-07T16:45:00-06:00","mx","ไปถึงสนามบินเม็กซิโก","เผื่อ 3 ชั่วโมง",1],
+["2026-12-07T19:45:00-06:00","mx","เครื่องออกจากเม็กซิโก","LH 521"],
+["2026-12-08T13:45:00+01:00","de","ถึงมิวนิก","รอต่อเครื่อง 8 ชั่วโมงครึ่ง"],
+["2026-12-08T22:10:00+01:00","de","เครื่องออกจากมิวนิก","LH 772"],
+["2026-12-09T14:50:00+07:00","th","ถึงบ้าน กรุงเทพ",""]]]
+];
+const TZ={th:["Asia/Bangkok","🇹🇭","ไทย"],mx:["America/Mexico_City","🇲🇽","เม็กซิโก"],de:["Europe/Berlin","🇩🇪","เยอรมนี"]};
+const fmt={};
+function zf(z,opt){const k=z+JSON.stringify(opt);try{return fmt[k]||(fmt[k]=new Intl.DateTimeFormat("th-TH-u-ca-gregory",{timeZone:TZ[z][0],...opt}))}catch(e){return null}}
+function hm(d,z){const f=zf(z,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});return f?f.format(d):""}
+function dl(d,z){const f=zf(z,{weekday:"long",day:"numeric",month:"short"});return f?f.format(d).replace(/^วัน/,"").replace(/ที่ /," "):""}
+function dur(ms){const m=Math.round(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return (d?d+" วัน ":"")+(h?h+" ชม. ":"")+(d?"":mi+" นาที")}
+const EV=P.flatMap(([sec,rows])=>rows.map(r=>({sec,t:new Date(r[0]),z:r[1],name:r[2],note:r[3],fl:r[4]||0})));
+function drawPlan(){
+  const now=new Date(),nx=EV.find(e=>e.t>now&&e.fl!==2)||null;
+  let h=`<div class="clocks">${["th","mx","de"].map(z=>`<div class="clk ${z}"><small>${TZ[z][1]} ${TZ[z][2]}</small><b>${hm(now,z)}</b><small>${esc(dl(now,z))}</small></div>`).join("")}</div>`;
+  h+=`<p class="tip">เม็กซิโกช้ากว่าไทย 13 ชม. (เวลาเม็กซิโก + 13 = เวลาไทย) · เยอรมนีช้ากว่าไทย 6 ชม.</p>`;
+  if(nx)h+=`<div class="next">อีก ${esc(dur(nx.t-now))}<br><b>${esc(nx.name)}</b> · ${TZ[nx.z][1]} ${esc(dl(nx.t,nx.z))} ${hm(nx.t,nx.z)}</div>`;
+  for(const [sec] of P){
+    h+=`<h2>${esc(sec)}</h2>`;
+    for(const e of EV.filter(e=>e.sec===sec)){
+      const zs=[e.z,...["th","mx"].filter(z=>z!==e.z)];
+      const past=e.fl===2?now>new Date(e.t.getTime()+864e5):now>e.t;
+      const line=z=>e.fl===2?`${TZ[z][1]} ${esc(dl(e.t,z))} ทั้งวัน`:`${TZ[z][1]} ${esc(dl(e.t,z))} ${e.fl===1?"~":""}${hm(e.t,z)}`;
+      h+=`<div class="ev${past?" past":""}${e===nx?" now":""}"><div class="t">${esc(e.name)}${e.note?` <span>${esc(e.note)}</span>`:""}</div>${(e.fl===2?[e.z]:zs).map((z,i)=>`<div class="z${i===0?" main":""}">${line(z)}</div>`).join("")}</div>`;
+    }
+  }
+  h+=`<h2>อย่าลืม</h2><ol class="todo"><li>บอก host (Fernanda) ว่าจะถึงค่ำวันที่ 30 พ.ย. ราว 2 ทุ่ม</li><li>ขอ late checkout หรือฝากกระเป๋าวันที่ 7 ธ.ค.</li><li>ถามผู้จัดเรื่องเวลาปิดรับสมัครวันที่ 1 ธ.ค.</li><li>ที่มิวนิกอยู่ในเขต transit ได้โดยไม่ใช้วีซ่า ออกเมืองต้องมีวีซ่าเชงเก้น</li><li>กระเป๋า: โหลด 23 กก. ถือขึ้น 8 กก. ของส่วนตัว 1 ชิ้น</li></ol>`;
+  return h;
+}
 const SETS={j:J,s:C,w:W};
 const all=[];
 J.forEach(([id,name,todo,hear,sayr])=>{hear.forEach((r,i)=>all.push({mode:"j",cat:id,kind:"hear",key:id+"h"+i,l:r[0],p:r[1],pr:r[2],m:r[3],re:r[4]||""}));sayr.forEach((r,i)=>all.push({mode:"j",cat:id,kind:"say",key:id+"s"+i,l:r[0],p:r[1],pr:r[2],m:r[3]}))});
 C.forEach(([id,name,tip,rows])=>rows.forEach((r,i)=>all.push({mode:"s",cat:id,key:id+i,l:r[0],p:r[1],pr:r[2],m:r[3]})));
 W.forEach(([id,name,tip,rows])=>rows.forEach((r,i)=>all.push({mode:"w",cat:id,key:"w"+id+i,l:r[0],p:r[1],pr:r[2],m:r[3]})));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let mode=store.get("mx-mode2","j"),catOf={j:store.get("mx-catj","j1"),s:store.get("mx-cat","top"),w:store.get("mx-catw","greet")},stars=new Set(store.get("mx-stars",[])),q="";
-if(!SETS[mode])mode="s";
+let mode=store.get("mx-mode3","p"),catOf={j:store.get("mx-catj","j1"),s:store.get("mx-cat","top"),w:store.get("mx-catw","greet")},stars=new Set(store.get("mx-stars",[])),q="";
+if(!SETS[mode]&&mode!=="p")mode="p";
 for(const m of ["j","s","w"])if(catOf[m]!=="star"&&!SETS[m].some(c=>c[0]===catOf[m]))catOf[m]=SETS[m][0][0];
 document.getElementById("nS").textContent=all.filter(x=>x.mode==="s").length;
 document.getElementById("nW").textContent=all.filter(x=>x.mode==="w").length;
@@ -559,6 +630,9 @@ st:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.
 so:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>'};
 const chips=document.getElementById("chips"),list=document.getElementById("list"),toast=document.getElementById("toast");
 function drawChips(){
+  document.querySelector(".bar").classList.toggle("plan",mode==="p");
+  for(const b of document.querySelectorAll("#seg button"))b.setAttribute("aria-selected",b.dataset.m===mode);
+  if(mode==="p"){chips.innerHTML="";return}
   const cur=catOf[mode],ns=all.filter(x=>x.mode===mode&&stars.has(x.key)).length;
   for(const b of document.querySelectorAll("#seg button"))b.setAttribute("aria-selected",b.dataset.m===mode);
   const items=[...SETS[mode].map(c=>[c[0],c[1]]),["star","ที่บันทึกไว้ ("+ns+")"]];
@@ -572,6 +646,7 @@ function card(x){
 }
 function draw(){
   drawChips();
+  if(mode==="p"){list.innerHTML=drawPlan();return}
   let html="";
   if(q){
     const t=q.toLowerCase(),hit=all.filter(x=>(x.p+" "+x.pr+" "+x.m).toLowerCase().includes(t));
@@ -607,7 +682,7 @@ const show=document.getElementById("show");let shown=null;
 function open(x){shown=x;document.getElementById("sBig").textContent=x.p;document.getElementById("sSm").textContent=x.m;show.classList.add("open");document.getElementById("sClose").focus()}
 function close(){show.classList.remove("open");shown=null}
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;catOf[mode]=b.dataset.c;q="";document.getElementById("q").value="";store.set({w:"mx-catw",j:"mx-catj",s:"mx-cat"}[mode],catOf[mode]);draw();window.scrollTo({top:0})});
-document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;q="";document.getElementById("q").value="";store.set("mx-mode2",mode);draw();chips.scrollLeft=0;window.scrollTo({top:0})});
+document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;q="";document.getElementById("q").value="";store.set("mx-mode3",mode);draw();chips.scrollLeft=0;window.scrollTo({top:0})});
 list.addEventListener("click",e=>{
   const n=e.target.closest("[data-next]");if(n){catOf.j=n.dataset.next;store.set("mx-catj",catOf.j);draw();window.scrollTo({top:0});return}
   const b=e.target.closest("[data-a]");if(!b)return;const x=all.find(x=>x.key===b.dataset.k);if(!x)return;
@@ -620,6 +695,7 @@ document.getElementById("sClose").addEventListener("click",close);
 document.getElementById("sSpeak").addEventListener("click",()=>shown&&speak(shown));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 draw();
+setInterval(()=>{if(mode==="p"&&!q)list.innerHTML=drawPlan()},30000);
 }
 </script>
 </body>
