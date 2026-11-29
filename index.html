@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ประโยคเที่ยวเม็กซิโก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly travel companion, quick to scan with one thumb
+   IDEA: a boarding pass / papel picado ticket you flash at people
+   PICTURE: the phrase cards themselves, with a big "show" mode
+   COLOUR and TYPE: rosa mexicano lead, deep teal support, marigold accent; Rubik + IBM Plex Sans Thai
+   LAYOUT: pass header, sticky search + category chips, single column of cards */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7fb,#14060f);--ink:light-dark(#2a0a1c,#fbe9f3);--mut:light-dark(#7a4d64,#c9a2b6);
+--pink:#e4007c;--teal:light-dark(#00695c,#3fc1ad);--gold:#ffb703;
+--card:light-dark(#ffffff,#24101c);--line:light-dark(#f3cfe2,#45213a);--chip:light-dark(#fde3f0,#3a1530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.pass{background:var(--pink);color:#fff;padding:22px max(5vw,16px) 26px;position:relative;overflow:hidden}
+.pass::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;
+background:radial-gradient(circle at 10px 14px,var(--bg) 7px,transparent 7.5px) 0 0/20px 14px repeat-x}
+.pass h1{font:800 clamp(30px,7vw,46px)/1.05 Rubik,sans-serif;margin:0 0 14px;text-wrap:balance}
+.route{display:flex;align-items:center;gap:10px;font:700 15px Rubik,sans-serif;flex-wrap:wrap}
+.route b{font-size:24px;letter-spacing:.02em}
+.route i{flex:1 1 30px;height:2px;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 11px);min-width:24px}
+.meta{display:flex;gap:18px;margin-top:12px;font-size:14px;opacity:.95;flex-wrap:wrap}
+.meta span b{display:block;font:700 16px Rubik,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(5vw,16px) 8px;border-bottom:1px solid var(--line)}
+.todo{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 34px;margin:0 0 14px}
+.todo li{margin:4px 0}
+h3{font:700 17px Rubik,"IBM Plex Sans Thai",sans-serif;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+h3 i{font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff;background:var(--teal)}
+h3 i.say{background:var(--pink)}
+.re{grid-column:1/-1;margin-top:4px;font-size:15px;background:var(--chip);border-radius:10px;padding:6px 10px}
+.hear{font:700 11px Rubik,"IBM Plex Sans Thai",sans-serif;color:var(--teal);display:block;margin-bottom:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--chip);border-radius:14px;padding:4px;margin-bottom:10px}
+.seg button{border:0;background:none;color:var(--ink);font:700 16px Rubik,"IBM Plex Sans Thai",sans-serif;height:44px;border-radius:11px;cursor:pointer}
+.seg button span{font-weight:500;font-size:13px;opacity:.75}
+.seg button[aria-selected=true]{background:var(--pink);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card.w .ph{font-size:21px}
+.search{width:100%;font:16px inherit;font-family:inherit;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.search:focus{outline:none;border-color:var(--pink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:0 16px;height:40px;font:600 15px inherit;font-family:inherit;background:var(--chip);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--teal);color:#fff}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:14px max(5vw,16px) 60px;max-width:760px;margin:0 auto}
+.tip{background:var(--chip);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;color:var(--ink)}
+h2{font:700 20px Rubik,"IBM Plex Sans Thai",sans-serif;margin:22px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 10px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.ph{font:600 19px/1.3 Rubik,"IBM Plex Sans Thai",sans-serif;overflow-wrap:anywhere}
+.pr{color:var(--teal);font-size:15px}
+.mn{color:var(--mut);font-size:15px}
+.lg{font:700 12px Rubik,sans-serif;border-radius:6px;padding:2px 6px;color:#fff;align-self:start;justify-self:end}
+.lg.es{background:var(--pink)}.lg.en{background:var(--teal)}.lg.de{background:#555}
+.acts{grid-column:1/-1;display:flex;gap:6px;margin-top:6px}
+.btn{border:0;background:none;color:var(--ink);font:600 14px inherit;font-family:inherit;height:44px;padding:0 12px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.btn:hover{background:var(--chip)}
+.btn svg{width:20px;height:20px}
+.btn.on{color:var(--pink)}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+.show{position:fixed;inset:0;z-index:20;background:var(--pink);color:#fff;display:none;flex-direction:column;justify-content:center;padding:28px max(6vw,20px);text-align:center}
+.show.open{display:flex}
+.show .big{font:800 clamp(34px,10vw,72px)/1.12 Rubik,"IBM Plex Sans Thai",sans-serif;overflow-wrap:anywhere;text-wrap:balance}
+.show .sm{margin-top:18px;font-size:18px;opacity:.9}
+.show .row{display:flex;gap:10px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+.show .btn{background:rgba(255,255,255,.18);color:#fff;padding:0 20px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.v{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="pass">
+  <h1>ประโยคพกไปเม็กซิโก</h1>
+  <div class="route"><b>BKK</b><i></i><span>เยอรมนี</span><i></i><b>MEX</b></div>
+  <div class="meta"><span>ไป<b>29 พ.ย.</b></span><span>กลับถึงไทย<b>9 ธ.ค.</b></span><span>งาน<b>World AeroPress</b></span></div>
+</header>
+<div class="bar">
+  <div class="seg" id="seg" role="tablist" aria-label="โหมด">
+    <button type="button" role="tab" data-m="j">ทีละขั้น</button>
+    <button type="button" role="tab" data-m="s">ประโยค <span id="nS"></span></button>
+    <button type="button" role="tab" data-m="w">คำศัพท์ <span id="nW"></span></button>
+  </div>
+  <input class="search" id="q" type="search" placeholder="ค้นหา เช่น ห้องน้ำ, bill, café" aria-label="ค้นหาประโยค">
+  <div class="chips" id="chips" role="toolbar" aria-label="หมวด"></div>
+</div>
+<main id="list"></main>
+<div class="show" id="show" role="dialog" aria-modal="true" aria-label="โชว์ประโยค">
+  <div class="big" id="sBig"></div>
+  <div class="sm" id="sSm"></div>
+  <div class="row">
+    <button class="btn" id="sSpeak" type="button">ฟังเสียง</button>
+    <button class="btn" id="sClose" type="button">ปิด</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const C=[
+["top","5 ประโยคเอาตัวรอด","พูดช้าๆ ก็รู้เรื่อง ถ้าคนฟังงงให้กด \"โชว์\" ยื่นจอให้อ่าน",[
+["es","Hola","โอลา","สวัสดี"],["es","Gracias","กราเซียส","ขอบคุณ"],
+["es","¿Cuánto cuesta?","กวันโต กวยสตา","เท่าไหร่"],
+["es","¿Dónde está el baño?","ดอนเด เอสตา เอล บาญโญ","ห้องน้ำอยู่ไหน"],
+["es","No hablo español. ¿Habla inglés?","โน อาโบล เอสปาญอล อาบลา อิงเกลส","พูดสเปนไม่ได้ พูดอังกฤษได้ไหม"],
+["es","Más despacio, por favor.","มาส เดสปาเซียว ปอร์ ฟาบอร์","ช้าลงหน่อย"]]],
+["checkin","สนามบินไทย","กระเป๋าน้ำ 23 kg บอกเจ้าหน้าที่ตั้งแต่เคาน์เตอร์",[
+["en","I'd like to check in. My final destination is Mexico.","","ขอเช็กอิน ปลายทางคือเม็กซิโก"],
+["en","Is my bag checked through to Mexico?","","กระเป๋าไปถึงเม็กซิโกเลยไหม"],
+["en","This bag has bottled water for a coffee competition.","","กระเป๋านี้มีน้ำขวดไว้แข่งกาแฟ"],
+["en","It's sealed, unopened drinking water.","","น้ำดื่มปิดผนึก ยังไม่เปิด"],
+["en","Could you put a fragile tag on it?","","ติดป้ายของแตกง่ายให้หน่อย"],
+["en","Can I have a window seat?","","ขอที่นั่งริมหน้าต่าง"],["en","Can I have an aisle seat?","","ขอที่นั่งริมทางเดิน"],
+["en","What time is boarding, and which gate?","","ขึ้นเครื่องกี่โมง ประตูไหน"]]],
+["plane","บนเครื่อง","ขึ้นต้นด้วย Excuse me ทุกครั้งก็สุภาพพอ",[
+["en","Excuse me, that's my seat.","","ขอโทษ นั่นที่นั่งผม"],
+["en","Could you help me put my bag up?","","ช่วยยกกระเป๋าขึ้นช่องเก็บหน่อย"],
+["en","Chicken, please.","","เอาไก่"],["en","Fish, please.","","เอาปลา"],["en","What are the options?","","มีอะไรบ้าง"],
+["en","Could I get some water, please?","","ขอน้ำหน่อย"],
+["en","Black coffee, no sugar.","","กาแฟดำ ไม่ใส่น้ำตาล"],
+["en","Could I have a blanket?","","ขอผ้าห่ม"],
+["en","Please wake me up for the meal.","","ปลุกด้วยตอนแจกอาหาร"],
+["en","Excuse me, can I get out?","","ขอทางออกหน่อย"],
+["en","My screen isn't working.","","จอเสีย"],
+["en","I don't feel well. Do you have something for a headache?","","ไม่สบาย มียาแก้ปวดหัวไหม"],
+["en","What time do we land, local time?","","ลงกี่โมง เวลาท้องถิ่น"],
+["en","Do I need to fill out this form?","","ต้องกรอกฟอร์มนี้ไหม"]]],
+["transit","ต่อเครื่องเยอรมนี","มองหาป้าย Transfer / Connecting flights",[
+["en","I have a connecting flight to Mexico. Where do I go?","","ต่อเครื่องไปเม็กซิโก ไปทางไหน"],
+["en","Which gate does this flight leave from?","","เที่ยวนี้ออกประตูไหน"],
+["en","Do I need to go through security again?","","ต้องสแกนอีกรอบไหม"],
+["en","Do I need to pick up my bag here?","","ต้องรับกระเป๋าที่นี่ไหม"],
+["en","I'm just transiting.","","แค่ต่อเครื่อง"],
+["en","My flight is delayed. Will I miss my connection?","","เที่ยวดีเลย์ จะต่อทันไหม"],
+["en","I missed my connecting flight. What should I do?","","ตกเที่ยวต่อ ทำไงดี"],
+["en","Where can I fill up my water bottle?","","เติมน้ำได้ที่ไหน"],
+["de","Danke","ดังเกอ","ขอบคุณ"],["de","Entschuldigung","เอนท์ชุลดิกุง","ขอโทษ"]]],
+["immig","ตม. เม็กซิโก","ตอบสั้นๆ เตรียมใบจองที่พัก ตั๋วกลับ หลักฐานงานแข่งไว้ในมือถือ",[
+["es","Turismo y una competencia de café.","ตูริสโม อิ อุนา กอมเปเตนเซีย เด กาเฟ่","มาเที่ยวและแข่งกาแฟ"],
+["en","Tourism, and a coffee competition.","","มาเที่ยวและแข่งกาแฟ"],
+["es","Diez días. Regreso el nueve de diciembre.","เดียส ดิอาส เรเกรโซ เอล นวยเบ เด ดิเซียมเบร","10 วัน กลับวันที่ 9 ธ.ค."],
+["es","En el hotel… Aquí está mi reservación.","เอน เอล โอเตล… อากี เอสตา มี เรเซร์บาซีย่อน","พักโรงแรม… นี่ใบจอง"],
+["es","Sí, aquí está mi boleto de regreso.","ซี อากี เอสตา มี โบเลโต เด เรเกรโซ","นี่ตั๋วขากลับ"],
+["es","Nada que declarar.","นาดา เก เดกลาราร์","ไม่มีอะไรต้องสำแดง"],
+["en","Just coffee gear and bottled water.","","มีแค่อุปกรณ์กาแฟกับน้ำขวด"],
+["es","¿Puede repetir, por favor?","ปวยเด เรเปติร์ ปอร์ ฟาบอร์","พูดอีกทีได้ไหม"]]],
+["move","เดินทาง + ถามทาง","ใช้ Uber หรือแท็กซี่เคาน์เตอร์ในสนามบิน ถามราคาก่อนขึ้นรถ",[
+["es","A esta dirección, por favor.","อา เอสตา ดิเรกซีย่อน ปอร์ ฟาบอร์","ไปที่อยู่นี้ (โชว์มือถือ)"],
+["es","¿Cuánto cuesta hasta aquí?","กวันโต กวยสตา อาสตา อากี","ไปถึงนี่เท่าไหร่"],
+["es","Aquí está bien, gracias.","อากี เอสตา เบียน กราเซียส","จอดตรงนี้เลย ขอบคุณ"],
+["es","¿Dónde está el metro?","ดอนเด เอสตา เอล เมโตร","รถไฟใต้ดินอยู่ไหน"],
+["es","¿Está lejos?","เอสตา เลโฮส","ไกลไหม"],["es","¿Está cerca?","เอสตา เซร์กา","ใกล้ไหม"],
+["es","Tengo una reservación.","เตงโก อุนา เรเซร์บาซีย่อน","จองห้องไว้แล้ว"],
+["es","¿Cuál es la contraseña del wifi?","กวาล เอส ลา กอนตราเซญญา เดล วิฟี","รหัส wifi อะไร"],
+["es","¿Puedo dejar mi maleta aquí?","ปวยโด เดฮาร์ มี มาเลตา อากี","ฝากกระเป๋าได้ไหม"],
+["es","¿A qué hora es el check-out?","อา เก ออรา เอส เอล เช็กเอาท์","เช็กเอาท์กี่โมง"]]],
+["food","กิน ดื่ม ซื้อของ","ต้องขอบิลเอง ทิปประมาณ 10–15% พกเงินสดเปโซไว้บ้าง",[
+["es","Una mesa para uno, por favor.","อุนา เมซา ปารา อุโน ปอร์ ฟาบอร์","ขอโต๊ะ 1 ที่"],
+["es","¿Qué me recomienda?","เก เม เรโกเมียนดา","แนะนำอะไร"],
+["es","Quiero esto, por favor.","กีเยโร เอสโต ปอร์ ฟาบอร์","เอาอันนี้ (ชี้เมนู)"],
+["es","Sin picante","ซิน ปิกันเต","ไม่เผ็ด"],["es","Poco picante","โปโก ปิกันเต","เผ็ดนิดหน่อย"],
+["es","Agua sin gas","อากวา ซิน กาส","น้ำเปล่า (ไม่โซดา)"],
+["es","Un café americano, por favor.","อุน กาเฟ่ อาเมริกาโน ปอร์ ฟาบอร์","ขออเมริกาโน่"],
+["es","Para llevar","ปารา เยบาร์","ใส่กลับบ้าน"],["es","Para aquí","ปารา อากี","ทานที่นี่"],
+["es","La cuenta, por favor.","ลา กวยนตา ปอร์ ฟาบอร์","เช็กบิล"],
+["es","¿Aceptan tarjeta?","อาเซปตัน ตาร์เคตา","รับบัตรไหม"],
+["es","Es muy caro.","เอส มุย กาโร","แพงไป"],
+["es","Solo estoy mirando.","โซโล เอสตอย มีรานโด","แค่ดูเฉยๆ"],
+["es","¡Está delicioso!","เอสตา เดลิเซียโซ","อร่อยมาก"]]],
+["comp","งาน AeroPress","คนในงานใช้อังกฤษ ทักคนท้องถิ่นด้วยสเปนสักคำจะเปิดใจง่าย",[
+["en","Hi, I'm the competitor from Thailand.","","สวัสดี ผมตัวแทนจากไทย"],
+["en","Where is the registration desk?","","โต๊ะลงทะเบียนอยู่ไหน"],
+["en","When is my round, and where do I set up?","","รอบผมกี่โมง ตั้งของตรงไหน"],
+["en","Can I use the hot water here?","","ใช้น้ำร้อนตรงนี้ได้ไหม"],["en","Can I use the scale here?","","ใช้ตาชั่งตรงนี้ได้ไหม"],["en","Can I use the grinder here?","","ใช้เครื่องบดตรงนี้ได้ไหม"],
+["en","What's the water temperature?","","น้ำกี่องศา"],
+["en","How much time do I have?","","มีเวลาเท่าไหร่"],
+["en","I brought my own water.","","ผมเอาน้ำมาเอง"],
+["en","What's your recipe? What grind size do you use?","","สูตรอะไร บดละเอียดแค่ไหน"],
+["en","This coffee is very sweet and juicy.","","กาแฟตัวนี้หวาน ฉ่ำมาก"],
+["en","Good luck!","","โชคดี"],["en","Congratulations!","","ยินดีด้วย"],
+["en","Can we take a photo? Let's follow on Instagram.","","ถ่ายรูปด้วยกัน ฟอลไอจีกัน"],
+["es","Mucho gusto.","มุชโช กุสโต","ยินดีที่ได้รู้จัก"],
+["es","¡Qué rico café!","เก ริโก กาเฟ่","กาแฟอร่อยจัง"]]],
+["sos","ฉุกเฉิน","เบอร์ฉุกเฉินเม็กซิโก 911",[
+["es","¡Ayuda!","อายูดา","ช่วยด้วย"],
+["es","Necesito un médico.","เนเซซิโต อุน เมดิโก","ต้องการหมอ"],
+["es","¿Dónde hay una farmacia?","ดอนเด ไอ อุนา ฟาร์มาเซีย","ร้านยาอยู่ไหน"],
+["es","Me duele el estómago.","เม ดวยเล เอล เอสโตมาโก","ปวดท้อง"],["es","Me duele la cabeza.","เม ดวยเล ลา กาเบซา","ปวดหัว"],
+["es","Perdí mi pasaporte.","แปร์ดี มี ปาสปอร์เต","ทำพาสปอร์ตหาย"],["es","Perdí mi teléfono.","แปร์ดี มี เตเลโฟโน","ทำมือถือหาย"],
+["es","Me robaron.","เม โรบารอน","โดนขโมย"],
+["es","Llame a la policía, por favor.","เยาเม อา ลา โปลิเซีย ปอร์ ฟาบอร์","ช่วยเรียกตำรวจ"],
+["es","Estoy perdido.","เอสตอย แปร์ดิโด","ผมหลงทาง"],
+["es","Soy de Tailandia.","ซอย เด ไตลันเดีย","ผมมาจากไทย"],
+["en","I need help. I lost my passport.","","ขอความช่วยเหลือ พาสปอร์ตหาย"]]],
+["back","ขากลับ","ขากลับใช้หมวดสนามบินกับต่อเครื่องซ้ำได้",[
+["es","Al aeropuerto, por favor.","อัล อาเอโรปวยร์โต ปอร์ ฟาบอร์","ไปสนามบิน"],
+["es","¿Qué terminal?","เก เทอร์มินัล","อาคารไหน"],
+["en","My final destination is Bangkok.","","ปลายทางคือกรุงเทพ"],
+["en","Can I carry this coffee in my hand luggage?","","ถือกาแฟขึ้นเครื่องได้ไหม"],
+["en","Is my bag overweight? How much extra?","","กระเป๋าเกินไหม จ่ายเพิ่มเท่าไหร่"],
+["es","Sí","ซี","ใช่"],["es","No","โน","ไม่"],["es","No entiendo.","โน เอนเตียนโด","ไม่เข้าใจ"],
+["es","Por favor","ปอร์ ฟาบอร์","กรุณา / ขอ"],["es","De nada","เด นาดา","ไม่เป็นไร (ตอบขอบคุณ)"],
+["es","Buenos días","บวยโนส ดิอาส","สวัสดีตอนเช้า"],["es","Buenas noches","บวยนาส โนเชส","สวัสดีตอนค่ำ / ราตรีสวัสดิ์"],
+["es","Son quinientos pesos.","ซอน กีนิเอนโตส เปโซส","ราคา 500 เปโซ (ตัวเลขดูในโหมดคำศัพท์)"]]]
+];
+const MORE={
+top:[
+["es","Disculpe.","ดิสกุลเป","ขอโทษนะครับ (เรียกคน / ขอทาง)"],
+["es","Lo siento.","โล เซียนโต","ขอโทษ (ทำผิด)"],
+["es","¿Me ayuda, por favor?","เม อายูดา ปอร์ ฟาบอร์","ช่วยหน่อยได้ไหม"],
+["es","¿Puede escribirlo?","ปวยเด เอสกริบีร์โล","เขียนให้ดูได้ไหม"],
+["es","Está bien.","เอสตา เบียน","โอเค ได้"],["es","Sale.","ซาเล","โอเค (แบบเม็กซิกัน)"]],
+checkin:[
+["en","Can I take this as hand luggage?","","อันนี้ถือขึ้นเครื่องได้ไหม"],
+["en","What is my baggage allowance?","","โหลดกระเป๋าได้กี่กิโล"],
+["en","Can I bring this power bank on board?","","พาวเวอร์แบงก์ถือขึ้นได้ไหม"],
+["en","I'd like to pay for extra baggage.","","ขอจ่ายค่ากระเป๋าเพิ่ม"],
+["en","Is the flight on time?","","เที่ยวบินตรงเวลาไหม"],
+["en","Where is immigration?","","ตม. ไปทางไหน"],["en","Where is the departure gate?","","ประตูขึ้นเครื่องไปทางไหน"],
+["en","Do I need to take out my laptop?","","ต้องเอาโน้ตบุ๊กออกไหม"]],
+plane:[
+["en","Could I have some more water?","","ขอน้ำอีกแก้ว"],
+["en","Can I have tea?","","ขอชา"],["en","Can I have orange juice?","","ขอน้ำส้ม"],
+["en","Are there any snacks?","","มีขนมไหม"],
+["en","Can I have my meal later?","","ขอเก็บอาหารไว้ทานทีหลังได้ไหม"],
+["en","Can I change seats? Is there an empty row?","","ขอเปลี่ยนที่นั่งได้ไหม มีแถวว่างไหม"],
+["en","How do I turn on the reading light?","","เปิดไฟอ่านหนังสือยังไง"],
+["en","Can I charge my phone here?","","ชาร์จมือถือตรงนี้ได้ไหม"],
+["en","Is the Wi-Fi free on this flight?","","Wi-Fi บนเครื่องฟรีไหม"],
+["en","Could I have a pen, please?","","ขอยืมปากกาหน่อย (กรอกฟอร์ม)"],
+["en","I'm feeling cold. Could I have another blanket?","","หนาว ขอผ้าห่มอีกผืน"],
+["en","Could you bring me a sick bag?","","ขอถุงอาเจียน"],
+["en","Sorry to wake you, I need to get out.","","ขอโทษที่ปลุก ขอออกหน่อย"],
+["en","Do you mind if I close the window shade?","","ขอปิดม่านหน้าต่างได้ไหม"],
+["en","How much longer until we land?","","อีกนานไหมกว่าจะลง"]],
+transit:[
+["en","Where is the transfer desk?","","เคาน์เตอร์ต่อเครื่องอยู่ไหน"],
+["en","Has boarding started?","","เริ่มขึ้นเครื่องหรือยัง"],
+["en","How long does it take to walk to this gate?","","เดินไปประตูนี้นานไหม"],
+["en","Can you rebook me on the next flight?","","เปลี่ยนเป็นเที่ยวถัดไปให้ได้ไหม"],
+["en","Will my bag go on the new flight too?","","กระเป๋าจะไปเที่ยวใหม่ด้วยไหม"],
+["en","Do I get a meal voucher or a hotel?","","ได้คูปองอาหารหรือโรงแรมไหม"],
+["en","Where can I buy food?","","ซื้ออาหารได้ที่ไหน"],["en","Where can I charge my phone?","","ชาร์จมือถือได้ที่ไหน"],
+["de","Wo ist…?","โว อิสท์…","…อยู่ไหน"],
+["de","Sprechen Sie Englisch?","ชเปรเชิน ซี เอ็งลิช","พูดอังกฤษได้ไหม"]],
+immig:[
+["es","Es mi primera vez en México.","เอส มี ปรีเมรา เบซ เอน เมฮิโก","มาเม็กซิโกครั้งแรก"],
+["en","I work in software testing.","","ผมทำงานด้านทดสอบซอฟต์แวร์"],
+["es","Trabajo en tecnología.","ตราบาโฮ เอน เตกโนโลเคีย","ทำงานด้านไอที"],
+["en","Here is my competition registration.","","นี่หลักฐานลงทะเบียนแข่ง"],
+["es","¿Dónde recojo mi equipaje?","ดอนเด เรโกโฮ มี เอกีปาเฮ","รับกระเป๋าที่ไหน"],
+["es","¿Dónde está la salida?","ดอนเด เอสตา ลา ซาลิดา","ทางออกอยู่ไหน"],
+["en","Do I need to put my bag through the X-ray?","","ต้องเอากระเป๋าเข้าเครื่องสแกนไหม"]],
+move:[
+["es","Necesito un taxi.","เนเซซิโต อุน ตักซี","ต้องการแท็กซี่"],
+["es","¿Me puede llevar a…?","เม ปวยเด เยบาร์ อา…","ไปส่งที่…ได้ไหม"],
+["es","¿Cuánto tiempo tarda?","กวันโต เตียมโป ตาร์ดา","ใช้เวลานานเท่าไหร่"],
+["es","A la derecha","อา ลา เดเรชา","เลี้ยวขวา"],["es","A la izquierda","อา ลา อิสเกียร์ดา","เลี้ยวซ้าย"],["es","Derecho","เดเรโช","ตรงไป"],
+["es","Pare aquí, por favor.","ปาเร อากี ปอร์ ฟาบอร์","จอดตรงนี้"],
+["es","Estoy esperando mi Uber.","เอสตอย เอสเปรันโด มี อูเบร์","รอ Uber อยู่"],
+["es","Un boleto, por favor.","อุน โบเลโต ปอร์ ฟาบอร์","ขอตั๋วหนึ่งใบ"],
+["es","¿Este autobús va a…?","เอสเต เอาโตบุส บา อา…","รถบัสนี้ไป…ไหม"],
+["es","¿Dónde me bajo?","ดอนเด เม บาโฮ","ต้องลงที่ไหน"],
+["es","¿Me puede mostrar en el mapa?","เม ปวยเด มอสตราร์ เอน เอล มาปา","ชี้ในแผนที่ให้ดูได้ไหม"]],
+food:[
+["es","¿Tienen menú en inglés?","เตียเนน เมนู เอน อิงเกลส","มีเมนูภาษาอังกฤษไหม"],
+["es","¿Qué es esto?","เก เอส เอสโต","นี่คืออะไร"],
+["es","¿Es picante?","เอส ปิกันเต","เผ็ดไหม"],
+["es","Sin hielo, por favor.","ซิน เยโล ปอร์ ฟาบอร์","ไม่ใส่น้ำแข็ง"],
+["es","Dos tacos al pastor, por favor.","โดส ตาโกส อัล ปาสตอร์","ทาโก้อัลปาสตอร์ 2 ชิ้น"],
+["es","Con todo","กอน โตโด","ใส่ทุกอย่าง"],["es","Sin cebolla","ซิน เซโบยา","ไม่ใส่หัวหอม"],
+["es","Una cerveza, por favor.","อุนา เซร์เบซา ปอร์ ฟาบอร์","ขอเบียร์"],
+["es","Otro, por favor.","โอโตร ปอร์ ฟาบอร์","ขออีกอัน"],
+["es","Nada más, gracias.","นาดา มาส กราเซียส","แค่นี้พอ"],
+["es","Estoy lleno.","เอสตอย เยโน","อิ่มแล้ว"]],
+comp:[
+["en","Is there a practice area?","","มีที่ซ้อมไหม"],
+["en","Which coffee are we using in the competition?","","แข่งใช้กาแฟตัวไหน"],
+["en","Where can I leave my equipment?","","วางอุปกรณ์ได้ที่ไหน"],
+["en","Can I get a copy of the schedule?","","ขอตารางเวลาหน่อย"],
+["en","Can I taste your coffee?","","ขอชิมกาแฟคุณได้ไหม"],
+["en","Do we get feedback from the judges?","","ได้คอมเมนต์จากกรรมการไหม"],
+["en","What did the judges like?","","กรรมการชอบอะไร"],
+["en","Where is the after-party?","","ปาร์ตี้หลังงานจัดที่ไหน"]],
+sos:[
+["es","Llame a una ambulancia.","ยาเม อา อุนา อัมบูลันเซีย","เรียกรถพยาบาล"],
+["es","Tengo fiebre.","เตงโก เฟียเบร","มีไข้"],["es","Tengo diarrea.","เตงโก ดิอาร์เรอา","ท้องเสีย"],
+["es","¿Dónde está la embajada de Tailandia?","ดอนเด เอสตา ลา เอมบาฮาดา เด ไตลันเดีย","สถานทูตไทยอยู่ไหน"],
+["es","Tengo seguro de viaje.","เตงโก เซกูโร เด เบียเฮ","มีประกันเดินทาง"]],
+back:[
+["en","I'd like to check in for my flight to Bangkok.","","ขอเช็กอินไฟลต์ไปกรุงเทพ"],
+["es","¡Vuelvo pronto!","บวยโบ ปรอนโต","แล้วจะกลับมาอีก"]]
+};
+const NEW=[
+["hotel","ที่พัก","น้ำก๊อกเม็กซิโกส่วนใหญ่ดื่มไม่ได้ ใช้น้ำขวดแม้แต่ตอนแปรงฟัน",[
+["es","¿A qué hora es el desayuno?","อา เก ออรา เอส เอล เดซายูโน","อาหารเช้ากี่โมง"],
+["es","Habitación número…","อาบิตาซีย่อน นูเมโร…","ห้องเบอร์…"],
+["es","No hay agua caliente.","โน ไอ อากวา กาเลียนเต","ไม่มีน้ำร้อน"],
+["es","El aire acondicionado no funciona.","เอล ไอเร อากอนดิซีโอนาโด โน ฟุนซีโอนา","แอร์เสีย"],
+["es","¿Me da otra toalla?","เม ดา โอตรา โตอายา","ขอผ้าเช็ดตัวอีกผืน"],
+["es","Perdí mi llave.","แปร์ดี มี ยาเบ","ทำกุญแจหาย"],
+["es","¿Se puede tomar el agua de la llave?","เซ ปวยเด โตมาร์ เอล อากวา เด ลา ยาเบ","น้ำก๊อกดื่มได้ไหม"],
+["es","¿Puede llamar un taxi?","ปวยเด ยามาร์ อุน ตักซี","ช่วยเรียกแท็กซี่ให้หน่อย"],
+["es","¿Hay una lavandería cerca?","ไอ อุนา ลาบันเดรีย เซร์กา","มีร้านซักผ้าใกล้ๆ ไหม"],
+["es","¿Puedo hacer check-out más tarde?","ปวยโด อาเซร์ เช็กเอาท์ มาส ตาร์เด","ขอเช็กเอาท์ช้าได้ไหม"]]],
+["money","เงิน ซิม ช้อปปิ้ง","ใช้ ATM ในธนาคารหรือห้าง ปลอดภัยกว่าตู้ริมถนน",[
+["es","¿Dónde hay un cajero?","ดอนเด ไอ อุน กาเฮโร","ตู้ ATM อยู่ไหน"],
+["es","¿Dónde puedo cambiar dinero?","ดอนเด ปวยโด กัมเบียร์ ดีเนโร","แลกเงินได้ที่ไหน"],
+["es","¿Puedo pagar en efectivo?","ปวยโด ปาการ์ เอน เอเฟกตีโบ","จ่ายเงินสดได้ไหม"],
+["es","¿Tiene cambio?","เตียเน กัมบิโอ","มีเงินทอนไหม"],
+["es","Quédese con el cambio.","เกเดเซ กอน เอล กัมบิโอ","ไม่ต้องทอน"],
+["es","¿Está incluida la propina?","เอสตา อินกลุยดา ลา โปรปีนา","รวมทิปแล้วหรือยัง"],
+["es","¿Me da un recibo?","เม ดา อุน เรซิโบ","ขอใบเสร็จ"],
+["es","Quiero una tarjeta SIM con datos.","กีเยโร อุนา ตาร์เคตา ซิม กอน ดาโตส","ขอซื้อซิมเน็ต"],
+["es","¿Cuántos gigas tiene?","กวันโตส คีกาส เตียเน","เน็ตกี่ GB"],
+["es","¿Hay descuento?","ไอ เดสกวยนโต","ลดได้ไหม"],
+["es","¿Tiene otra talla?","เตียเน โอตรา ตายา","มีไซซ์อื่นไหม"],["es","¿Tiene otro color?","เตียเน โอโตร โกโลร์","มีสีอื่นไหม"],
+["es","Me lo llevo.","เม โล เยโบ","เอาอันนี้"],
+["es","Una bolsa, por favor.","อุนา โบลซา ปอร์ ฟาบอร์","ขอถุง"]]],
+["beans","คาเฟ่ + ซื้อเมล็ด","เม็กซิโกมีกาแฟดังจาก Chiapas, Veracruz, Oaxaca ลองถามหาดู",[
+["es","¿Qué cafetería me recomienda?","เก กาเฟเตเรีย เม เรโกเมียนดา","แนะนำร้านกาแฟไหน"],
+["es","¿De dónde es este café?","เด ดอนเด เอส เอสเต กาเฟ่","กาแฟนี้มาจากไหน"],
+["es","¿Qué proceso es? ¿Lavado o natural?","เก โปรเซโซ เอส ลาบาโด โอ นาตูรัล","โพรเซสอะไร washed หรือ natural"],
+["es","¿Qué variedad es?","เก บาเรียดาด เอส","สายพันธุ์อะไร"],
+["es","¿Tienen café de filtro?","เตียเนน กาเฟ่ เด ฟิลโตร","มีกาแฟดริปไหม"],
+["es","Tueste claro","ตวยสเต กลาโร","คั่วอ่อน"],["es","Tueste medio","ตวยสเต เมดิโอ","คั่วกลาง"],["es","Tueste oscuro","ตวยสเต ออสกูโร","คั่วเข้ม"],
+["es","Quiero comprar café en grano.","กีเยโร กอมปราร์ กาเฟ่ เอน กราโน","อยากซื้อเมล็ดกาแฟ"],
+["es","En grano, sin moler, por favor.","เอน กราโน ซิน โมเลร์","เอาเมล็ด ไม่ต้องบด"],
+["es","¿Cuándo se tostó?","กวันโด เซ ตอสโต","คั่ววันไหน"],
+["es","Compito en AeroPress.","กอมปีโต เอน แอโรเพรส","ผมแข่ง AeroPress"],
+["es","¿Puedo tomar una foto?","ปวยโด โตมาร์ อุนา โฟโต","ถ่ายรูปได้ไหม"]]],
+["talk","ทักทาย คุยเล่น","ใช้ tú กับคนวัยเดียวกัน ใช้ usted กับผู้ใหญ่หรือพนักงาน",[
+["es","¿Cómo estás? — Bien, ¿y tú?","โกโม เอสตาส — เบียน อี ตู","สบายดีไหม — ดี แล้วคุณล่ะ"],
+["es","Me llamo…","เม ยาโม…","ผมชื่อ…"],
+["es","¿Cómo te llamas?","โกโม เต ยามาส","คุณชื่ออะไร"],
+["es","Soy de Tailandia, de Bangkok.","ซอย เด ไตลันเดีย เด บังกอก","มาจากไทย กรุงเทพ"],
+["es","Hablo un poco de español.","อาโบล อุน โปโก เด เอสปาญอล","พูดสเปนได้นิดหน่อย"],
+["es","¿Cómo se dice … en español?","โกโม เซ ดิเซ … เอน เอสปาญอล","…ภาษาสเปนพูดว่าไง"],
+["es","Me encanta México.","เม เอนกันตา เมฮิโก","ชอบเม็กซิโกมาก"],
+["es","¡Qué padre!","เก ปาเดร","เจ๋งมาก (สแลงเม็กซิกัน)"],
+["es","¡Salud!","ซาลุด","ชนแก้ว"],
+["es","Gracias por todo.","กราเซียส ปอร์ โตโด","ขอบคุณสำหรับทุกอย่าง"],
+["es","Nos vemos.","โนส เบโมส","แล้วเจอกัน"],
+["en","Nice to meet you. Where are you from?","","ยินดีที่รู้จัก มาจากไหน"]]]
+];
+for(const c of C){if(MORE[c[0]])c[3].push(...MORE[c[0]])}
+C.splice(C.findIndex(c=>c[0]==="comp"),0,...NEW);
+const LANG={es:"es-MX",en:"en-US",de:"de-DE"};
+const LBL={es:"ES",en:"EN",de:"DE"};
+const W=[
+["greet","คำสุภาพ","แปะ por favor ท้ายคำไหนก็กลายเป็นขอแบบสุภาพ",[
+["es","Hola","โอลา","สวัสดี"],["es","Gracias","กราเซียส","ขอบคุณ"],["es","Muchas gracias","มุชาส กราเซียส","ขอบคุณมาก"],
+["es","Por favor","ปอร์ ฟาบอร์","กรุณา / ขอ"],["es","De nada","เด นาดา","ไม่เป็นไร (ตอบขอบคุณ)"],["es","Sí","ซี","ใช่"],["es","No","โน","ไม่"],
+["es","Perdón","แปร์ดอน","ขอโทษ / ขอทาง"],["es","Disculpe","ดิสกุลเป","ขอโทษนะ (เรียกคน)"],["es","Buenos días","บวยโนส ดิอาส","สวัสดีตอนเช้า"],
+["es","Buenas tardes","บวยนาส ตาร์เดส","สวัสดีตอนบ่าย"],["es","Buenas noches","บวยนาส โนเชส","สวัสดีตอนค่ำ / ราตรีสวัสดิ์"],["es","Adiós","อาดิโอส","ลาก่อน"],
+["es","Bien","เบียน","ดี"],["es","Mal","มัล","ไม่ดี"],["es","Sale","ซาเล","โอเค (สแลงเม็กซิกัน)"]]],
+["num","ตัวเลข","ราคาในเม็กซิโกใช้ $ แต่หมายถึงเปโซ ไม่ใช่ดอลลาร์",[
+["es","cero","เซโร","0"],["es","uno","อุโน","1"],["es","dos","โดส","2"],["es","tres","เตรส","3"],["es","cuatro","กวาโตร","4"],
+["es","cinco","ซิงโก","5"],["es","seis","เซส","6"],["es","siete","เซียเต","7"],["es","ocho","โอโช","8"],["es","nueve","นวยเบ","9"],
+["es","diez","เดียส","10"],["es","once","ออนเซ","11"],["es","doce","โดเซ","12"],["es","quince","กินเซ","15"],["es","veinte","เบนเต","20"],
+["es","treinta","เตรนตา","30"],["es","cuarenta","กวาเรนตา","40"],["es","cincuenta","ซินกวยนตา","50"],["es","cien","เซียน","100"],
+["es","doscientos","โดสเซียนโตส","200"],["es","quinientos","กีนิเอนโตส","500"],["es","mil","มิล","1,000"],["es","medio","เมดิโอ","ครึ่ง"]]],
+["time","เวลา วัน","mañana แปลได้ทั้งพรุ่งนี้และตอนเช้า",[
+["es","hoy","โอย","วันนี้"],["es","mañana","มาญาน่า","พรุ่งนี้ / ตอนเช้า"],["es","ayer","อาเยร์","เมื่อวาน"],["es","ahora","อาโอรา","ตอนนี้"],
+["es","más tarde","มาส ตาร์เด","ทีหลัง"],["es","la tarde","ลา ตาร์เด","ตอนบ่าย"],["es","la noche","ลา โนเช","ตอนกลางคืน"],["es","hora","ออรา","ชั่วโมง / เวลา"],
+["es","minuto","มินูโต","นาที"],["es","lunes","ลูเนส","วันจันทร์"],["es","martes","มาร์เตส","วันอังคาร"],["es","miércoles","เมียร์โกเลส","วันพุธ"],
+["es","jueves","ฮวยเบส","วันพฤหัส"],["es","viernes","เบียร์เนส","วันศุกร์"],["es","sábado","ซาบาโด","วันเสาร์"],["es","domingo","โดมิงโก","วันอาทิตย์"]]],
+["place","สถานที่","พูดชื่อที่ + ¿Dónde está…? (ดอนเด เอสตา) = …อยู่ไหน",[
+["es","el aeropuerto","เอล อาเอโรปวยร์โต","สนามบิน"],["es","el hotel","เอล โอเตล","โรงแรม"],["es","el baño","เอล บาญโญ","ห้องน้ำ"],
+["es","la farmacia","ลา ฟาร์มาเซีย","ร้านขายยา"],["es","el hospital","เอล ออสปิตัล","โรงพยาบาล"],["es","el banco","เอล บังโก","ธนาคาร"],
+["es","el cajero","เอล กาเฮโร","ตู้ ATM"],["es","la tienda","ลา เตียนดา","ร้านค้า"],["es","el mercado","เอล เมร์กาโด","ตลาด"],
+["es","el restaurante","เอล เรสเตาราน์เต","ร้านอาหาร"],["es","la cafetería","ลา กาเฟเตเรีย","ร้านกาแฟ"],["es","el metro","เอล เมโตร","รถไฟใต้ดิน"],
+["es","la parada","ลา ปาราดา","ป้ายรถ"],["es","la calle","ลา กาเย","ถนน"],["es","el centro","เอล เซนโตร","ใจกลางเมือง"],["es","la embajada","ลา เอมบาฮาดา","สถานทูต"]]],
+["dir","ทิศทาง","ชี้มือประกอบไปด้วย คนเข้าใจทันที",[
+["es","derecha","เดเรชา","ขวา"],["es","izquierda","อิสเกียร์ดา","ซ้าย"],["es","derecho","เดเรโช","ตรงไป"],["es","aquí","อากี","ที่นี่"],
+["es","allí","อายี","ที่นั่น"],["es","cerca","เซร์กา","ใกล้"],["es","lejos","เลโฮส","ไกล"],["es","arriba","อาร์ริบา","ข้างบน"],
+["es","abajo","อาบาโฮ","ข้างล่าง"],["es","enfrente","เอนเฟรนเต","ตรงข้าม"],["es","al lado","อัล ลาโด","ข้างๆ"],["es","la esquina","ลา เอสกินา","หัวมุม"]]],
+["food","อาหาร เครื่องดื่ม","สั่งง่ายสุด: ชื่ออาหาร + por favor",[
+["es","agua","อากวา","น้ำ"],["es","hielo","เยโล","น้ำแข็ง"],["es","café","กาเฟ่","กาแฟ"],["es","té","เต","ชา"],["es","leche","เลเช","นม"],
+["es","azúcar","อาซูการ์","น้ำตาล"],["es","jugo","ฮูโก","น้ำผลไม้"],["es","cerveza","เซร์เบซา","เบียร์"],["es","pollo","โปโย","ไก่"],
+["es","res","เรส","เนื้อวัว"],["es","cerdo","เซร์โด","หมู"],["es","pescado","เปสกาโด","ปลา"],["es","mariscos","มาริสโกส","อาหารทะเล"],
+["es","huevo","เวโบ","ไข่"],["es","arroz","อาร์โรส","ข้าว"],["es","frijoles","ฟรีโฮเลส","ถั่ว"],["es","queso","เกโซ","ชีส"],
+["es","pan","ปัน","ขนมปัง"],["es","sopa","โซปา","ซุป"],["es","postre","ปอสเตร","ของหวาน"],["es","picante","ปิกันเต","เผ็ด"],["es","salsa","ซัลซา","ซอส"]]],
+["coffee","คำกาแฟ","ไว้คุยกับบาริสต้าท้องถิ่นหรือคนในงาน",[
+["es","en grano","เอน กราโน","เมล็ด (ไม่บด)"],["es","molido","โมลิโด","บดแล้ว"],["es","tueste","ตวยสเต","การคั่ว"],["es","claro","กลาโร","อ่อน (คั่วอ่อน)"],["es","medio","เมดิโอ","กลาง"],["es","oscuro","ออสกูโร","เข้ม"],
+["es","filtro","ฟิลโตร","ดริป / ฟิลเตอร์"],["es","taza","ตาซา","แก้ว / ถ้วย"],["es","báscula","บาสกูลา","ตาชั่ง"],["es","molino","โมลิโน","เครื่องบด"],
+["es","agua caliente","อากวา กาเลียนเต","น้ำร้อน"],["es","gramos","กรามอส","กรัม"],["es","dulce","ดุลเซ","หวาน"],["es","ácido","อาซิโด","เปรี้ยว (acidity)"],
+["es","amargo","อามาร์โก","ขม"],["es","cuerpo","กวยร์โป","บอดี้"],["es","sabor","ซาบอร์","รสชาติ"],["es","finca","ฟินกา","ฟาร์ม"],
+["es","lavado","ลาบาโด","washed"],["es","productor","โปรดุกโตร์","ผู้ปลูก"]]],
+["money","เงิน","ร้านเล็ก ตลาด แท็กซี่ บางที่รับแต่เงินสด",[
+["es","dinero","ดีเนโร","เงิน"],["es","efectivo","เอเฟกตีโบ","เงินสด"],["es","tarjeta","ตาร์เคตา","บัตร"],["es","cambio","กัมบิโอ","เงินทอน / แลกเงิน"],
+["es","precio","เปรซิโอ","ราคา"],["es","caro","กาโร","แพง"],["es","barato","บาราโต","ถูก"],["es","gratis","กราตีส","ฟรี"],
+["es","la cuenta","ลา กวยนตา","บิล"],["es","propina","โปรปีนา","ทิป"],["es","recibo","เรซิโบ","ใบเสร็จ"],["es","descuento","เดสกวยนโต","ส่วนลด"]]],
+["sign","ป้ายที่เจอบ่อย","ประตูเม็กซิโก Jale = ดึง ไม่ใช่ผลัก",[
+["es","Abierto","อาเบียร์โต","เปิด"],["es","Cerrado","เซร์ราโด","ปิด"],["es","Empuje","เอมปูเฮ","ผลัก"],["es","Jale","ฮาเล","ดึง"],
+["es","Entrada","เอนตราดา","ทางเข้า"],["es","Salida","ซาลิดา","ทางออก"],["es","Hombres","ออมเบรส","ผู้ชาย (ห้องน้ำชาย)"],["es","Caballeros","กาบาเยโรส","สุภาพบุรุษ (ห้องน้ำชาย)"],
+["es","Mujeres","มุเฮเรส","ผู้หญิง (ห้องน้ำหญิง)"],["es","Damas","ดามาส","สุภาพสตรี (ห้องน้ำหญิง)"],["es","Ocupado","โอกูปาโด","ไม่ว่าง"],["es","Libre","ลิเบร","ว่าง"],
+["es","Prohibido","โปรอิบิโด","ห้าม"],["es","Peligro","เปลิโกร","อันตราย"],["es","Caja","กาฮา","แคชเชียร์"]]],
+["health","ร่างกาย สุขภาพ","Me duele + ส่วนที่ปวด = ปวด…",[
+["es","dolor","โดลอร์","ปวด / เจ็บ"],["es","cabeza","กาเบซา","หัว"],["es","estómago","เอสโตมาโก","ท้อง"],["es","garganta","การ์กันตา","คอ"],
+["es","fiebre","เฟียเบร","ไข้"],["es","diarrea","ดิอาร์เรอา","ท้องเสีย"],["es","mareado","มาเรอาโด","เวียนหัว"],["es","medicina","เมดิซีนา","ยา"],
+["es","pastilla","ปาสตียา","เม็ดยา"],["es","médico","เมดิโก","หมอ"],["es","alergia","อาเลร์เคีย","ภูมิแพ้"],["es","ayuda","อายูดา","ความช่วยเหลือ"]]],
+["air","คำสนามบิน (อังกฤษ)","คำบนป้ายและบอร์ดเที่ยวบิน",[
+["en","Boarding pass","","บัตรขึ้นเครื่อง"],["en","Gate","","ประตูขึ้นเครื่อง"],["en","Seat","","ที่นั่ง"],["en","Aisle","","ริมทางเดิน"],["en","Window","","ริมหน้าต่าง"],
+["en","Departures","","ขาออก"],["en","Arrivals","","ขาเข้า"],["en","Delayed","","ดีเลย์"],["en","Cancelled","","ยกเลิก"],["en","Transfer","","ต่อเครื่อง"],["en","Connection","","เที่ยวบินต่อ"],
+["en","Layover","","แวะพักต่อเครื่อง"],["en","Baggage claim","","จุดรับกระเป๋า"],["en","Carry-on","","กระเป๋าถือขึ้นเครื่อง"],["en","Customs","","ศุลกากร"],
+["en","Immigration","","ตรวจคนเข้าเมือง"],["en","Final call","","เรียกขึ้นเครื่องครั้งสุดท้าย"],["en","Lavatory","","ห้องน้ำบนเครื่อง"],["en","Seatbelt","","เข็มขัดนิรภัย"]]]
+];
+const J=[
+["j1","1 ก่อนออกบ้าน",[
+"พาสปอร์ต วีซ่า ตั๋วไป-กลับ ใบจองที่พัก หลักฐานงานแข่ง: แคปหน้าจอเก็บไว้ในมือถือ และพิมพ์กระดาษติดตัวอีกชุด",
+"Google Translate: โหลดภาษาสเปนกับอังกฤษแบบออฟไลน์ ใช้โหมดกล้องส่องเมนู/ป้าย และโหมดสนทนาพูดใส่กันได้",
+"โหลดแอป Uber และ Google Maps แบบออฟไลน์ของเมืองที่จะไป",
+"พกเงินสดเปโซติดตัวบ้าง กับบัตรที่ใช้ต่างประเทศได้",
+"เขียนชื่อ-ที่อยู่โรงแรมเป็นภาษาสเปนเก็บไว้ ยื่นให้แท็กซี่ดูได้เลย"],[],[
+["en","I don't speak English. Please speak slowly, or type it on my phone.","","ผมพูดอังกฤษไม่ได้ ช่วยพูดช้าๆ หรือพิมพ์ใส่มือถือ (ยื่นให้ดู)"],
+["es","No hablo español. ¿Puede escribirlo en mi teléfono?","โน อาโบล เอสปาญอล ปวยเด เอสกริบีร์โล เอน มี เตเลโฟโน","ผมพูดสเปนไม่ได้ ช่วยพิมพ์ใส่มือถือ (ยื่นให้ดู)"]]],
+["j2","2 เช็กอินไทย",[
+"ที่สุวรรณภูมิพนักงานพูดไทยได้ ขั้นนี้สบาย",
+"บอกเลยว่ากระเป๋าใบนึงเป็นน้ำดื่มไว้แข่ง ถามให้ชัดว่ากระเป๋าไปถึงเม็กซิโกเลยไหม",
+"พาวเวอร์แบงก์กับแบตสำรองห้ามใส่กระเป๋าโหลด ต้องถือขึ้นเครื่อง",
+"เก็บบัตรขึ้นเครื่องทุกใบ (มักได้ 2 ใบ: ไปเยอรมนี กับไปเม็กซิโก) และแท็กกระเป๋า"],[
+["en","Where are you flying to today?","","วันนี้บินไปไหน","Mexico"],
+["en","How many bags are you checking in?","","โหลดกระเป๋ากี่ใบ","Two / One"],
+["en","Did you pack your bags yourself?","","จัดกระเป๋าเองไหม","Yes"],
+["en","Any power banks or batteries in your checked bag?","","มีพาวเวอร์แบงก์ในกระเป๋าโหลดไหม","No"]],[
+["en","Is my bag checked through to Mexico?","","กระเป๋าไปถึงเม็กซิโกเลยไหม"]]],
+["j3","3 ขึ้นเครื่อง",[
+"ดูเลขประตู (Gate) กับเวลาขึ้นเครื่อง (Boarding) บนบัตร เผื่อไปถึงประตูก่อน 40 นาที",
+"ยื่นบัตรขึ้นเครื่องกับพาสปอร์ตให้พนักงานที่ประตู แล้วดูเลขที่นั่ง เช่น 32A (แถว 32 ที่นั่ง A)",
+"จะกินหรือดื่มอะไร ชี้เอาก็ได้ ไม่ต้องพูดเยอะ"],[
+["en","Boarding pass and passport, please.","","ขอบัตรขึ้นเครื่องกับพาสปอร์ต","ยื่นให้"],
+["en","Your seat is down this aisle, on the left.","","ที่นั่งอยู่ทางเดินนี้ ด้านซ้าย"],
+["en","Please fasten your seatbelt.","","กรุณารัดเข็มขัด"],
+["en","Chicken or fish?","","ไก่หรือปลา","Chicken, please."],
+["en","Something to drink?","","รับเครื่องดื่มไหม","Water, please."],
+["en","Please put your seat upright.","","กรุณาปรับเบาะตั้งตรง (ตอนจะลง/ตอนกินข้าว)"],
+["en","Please open your window shade.","","กรุณาเปิดม่านหน้าต่าง"],
+["en","Are you finished?","","ทานเสร็จหรือยัง (จะเก็บถาด)","Yes, thank you."]],[
+["en","Water, please.","","ขอน้ำ"],["en","Excuse me, can I get out?","","ขอทางออกหน่อย"],["en","Blanket, please.","","ขอผ้าห่ม"]]],
+["j4","4 ต่อเครื่องเยอรมนี",[
+"ลงเครื่องแล้วเดินตามป้าย Transfer / Connecting flights อย่าเดินตาม Exit หรือ Baggage claim",
+"เปิดบัตรใบที่ 2 ดูเลข Gate แล้วเทียบกับจอบอร์ด (Departures) เพราะ Gate เปลี่ยนได้",
+"อาจต้องเข้าสแกนกระเป๋าอีกรอบ ของเหลวเกิน 100 ml จะโดนทิ้ง",
+"หลงทางให้ยื่นบัตรขึ้นเครื่องให้พนักงานดู ไม่ต้องพูดเลยก็ได้"],[
+["en","Where are you going?","","จะไปไหน","Mexico. (ยื่นบัตรขึ้นเครื่อง)"],
+["en","Any liquids or laptops in your bag?","","มีของเหลวหรือโน้ตบุ๊กในกระเป๋าไหม","Yes / No"],
+["en","Take everything out of your pockets.","","เอาของออกจากกระเป๋าเสื้อกางเกงให้หมด"],
+["en","Is this your bag?","","นี่กระเป๋าคุณไหม","Yes"],
+["en","Your gate has changed.","","ประตูขึ้นเครื่องเปลี่ยนแล้ว"]],[
+["en","Excuse me, where is this gate?","","ขอโทษ ประตูนี้ไปทางไหน (ชี้บัตร)"],
+["en","I'm transferring to Mexico.","","ผมต่อเครื่องไปเม็กซิโก"]]],
+["j5","5 ตม. เม็กซิโก",[
+"เดินตามป้าย Migración แล้วต่อแถว Extranjeros (คนต่างชาติ)",
+"ยื่นพาสปอร์ต ใบจองโรงแรม ตั๋วขากลับ ตอบสั้นๆ ไม่ต้องอธิบายยาว",
+"เขาอาจถ่ายรูป สแกนนิ้ว แล้วประทับตราจำนวนวันที่อยู่ได้: ดูให้แน่ว่าเกิน 9 ธ.ค.",
+"ฟังไม่ทันให้พูด No hablo español แล้วยื่นเอกสารให้ดู"],[
+["es","Pasaporte, por favor.","ปาสาปอร์เต ปอร์ ฟาบอร์","ขอพาสปอร์ต","ยื่นให้"],
+["es","¿Cuál es el motivo de su viaje?","กวาล เอส เอล โมตีโบ เด ซู เบียเฮ","มาทำอะไร","Turismo y una competencia de café."],
+["es","¿Cuántos días se va a quedar?","กวันโตส ดิอาส เซ บา อา เกดาร์","อยู่กี่วัน","Diez días."],
+["es","¿Dónde se va a hospedar?","ดอนเด เซ บา อา ออสเปดาร์","พักที่ไหน","ยื่นใบจองโรงแรม"],
+["es","¿Viene solo?","เบียเน โซโล","มาคนเดียวไหม","Sí. / No."],
+["es","¿A qué se dedica?","อา เก เซ เดดิกา","ทำงานอะไร","Trabajo en tecnología."],
+["es","Mire a la cámara.","มีเร อา ลา กามารา","มองกล้อง"],
+["es","Ponga sus dedos aquí.","ปองกา ซุส เดโดส อากี","วางนิ้วตรงนี้ (สแกนลายนิ้วมือ)"],
+["es","Siguiente.","ซิกิเอนเต","คนต่อไป"]],[
+["es","Turismo y una competencia de café.","ตูริสโม อิ อุนา กอมเปเตนเซีย เด กาเฟ่","มาเที่ยวและแข่งกาแฟ"]]],
+["j6","6 รับกระเป๋า + ศุลกากร",[
+"ตามป้าย Equipaje / Reclamo de equipaje ไปรับกระเป๋า ดูเลขไฟลต์บนจอ",
+"กระเป๋าไม่มา ให้ไปเคาน์เตอร์สายการบิน ยื่นแท็กกระเป๋าที่ได้ตอนเช็กอิน",
+"ศุลกากรเม็กซิโกเอากระเป๋าเข้าเครื่องสแกน แล้วให้กดปุ่ม: ไฟเขียวเดินออกได้เลย ไฟแดงโดนเปิดตรวจ ไม่ต้องตกใจ"],[
+["es","Ponga sus maletas en la banda.","ปองกา ซุส มาเลตาส เอน ลา บันดา","วางกระเป๋าบนสายพาน (เข้าเครื่องสแกน)"],
+["es","¿Trae algo que declarar?","ตราเอ อัลโก เก เดกลาราร์","มีอะไรต้องสำแดงไหม","Nada."],
+["es","Presione el botón.","เปรซีโอเน เอล โบตอน","กดปุ่ม"],
+["es","Pase.","ปาเซ","ผ่านได้"],
+["es","Abra la maleta, por favor.","อาบรา ลา มาเลตา ปอร์ ฟาบอร์","เปิดกระเป๋าหน่อย (โดนสุ่มตรวจ)","Es agua para una competencia de café."],
+["es","¿Qué es esto?","เก เอส เอสโต","นี่คืออะไร","Agua. / Café. / Equipo de café."]],[
+["es","Mi maleta no llegó.","มี มาเลตา โน เยโก","กระเป๋าผมไม่มา"],
+["es","Es agua para una competencia de café.","เอส อากวา ปารา อุนา กอมเปเตนเซีย เด กาเฟ่","เป็นน้ำสำหรับแข่งกาแฟ"]]],
+["j7","7 ออกสนามบิน ไปที่พัก",[
+"มีคนเดินเข้ามาเสนอ \"Taxi, amigo?\" ไม่ต้องไป ให้ตอบ No, gracias แล้วเดินต่อ",
+"ใช้แท็กซี่สนามบินทางการ (Taxi autorizado): จ่ายเงินซื้อตั๋วที่บูธในอาคาร แล้วยื่นตั๋วให้คนขับ หรือเรียก Uber ไปจุดรับที่แอปบอก",
+"ยื่นที่อยู่โรงแรมในมือถือให้คนขับดู",
+"เช็กอินโรงแรม: ยื่นพาสปอร์ตกับใบจอง ส่วนใหญ่ต้องเซ็นชื่อแล้วเขาอาจกันวงเงินบัตร"],[
+["es","¿Taxi, amigo?","ตักซี อามีโก","แท็กซี่ไหมเพื่อน (คนเสนอข้างทาง)","No, gracias."],
+["es","¿A dónde va?","อา ดอนเด บา","ไปไหน","ยื่นที่อยู่ให้ดู"],
+["es","Son … pesos.","ซอน … เปโซส","ราคา … เปโซ"],
+["es","¿A nombre de quién?","อา นอมเบร เด เกียน","จองในชื่อใคร","บอกชื่อตัวเอง / ยื่นใบจอง"],
+["es","Su pasaporte, por favor.","ซู ปาสาปอร์เต ปอร์ ฟาบอร์","ขอพาสปอร์ต"],
+["es","Firme aquí, por favor.","ฟีร์เม อากี ปอร์ ฟาบอร์","เซ็นชื่อตรงนี้"],
+["es","Su habitación es la …","ซู อาบิตาซีย่อน เอส ลา …","ห้องคุณเบอร์ …"],
+["es","El desayuno es de siete a diez.","เอล เดซายูโน เอส เด เซียเต อา เดียส","อาหารเช้า 7 ถึง 10 โมง"]],[
+["es","A esta dirección, por favor.","อา เอสตา ดิเรกซีย่อน ปอร์ ฟาบอร์","ไปที่อยู่นี้ (ยื่นมือถือ)"],
+["es","Tengo una reservación.","เตงโก อุนา เรเซร์บาซีย่อน","จองห้องไว้แล้ว"]]],
+["j8","8 กินข้าว ซื้อของ",[
+"เข้าร้านชูนิ้วบอกจำนวนคน ชี้เมนูแล้วพูด Esto, por favor",
+"กินเสร็จต้องเรียกขอบิลเอง: La cuenta, por favor",
+"จ่ายบัตร: เขาจะยื่นเครื่องมาให้แตะหรือเสียบ แล้วกด PIN (ที่นี่เรียก NIP)",
+"ถ้าเขาถามเรื่อง factura คือใบกำกับภาษีบริษัท ตอบ No, gracias"],[
+["es","¿Cuántos son?","กวันโตส ซอน","มากี่คน","ชูนิ้ว / Uno."],
+["es","¿Qué le traigo de tomar?","เก เล ไตรโก เด โตมาร์","รับเครื่องดื่มอะไร","Agua, por favor."],
+["es","¿Para comer aquí o para llevar?","ปารา โกเมร์ อากี โอ ปารา เยบาร์","ทานที่นี่หรือกลับบ้าน","Aquí. / Para llevar."],
+["es","¿Con todo?","กอน โตโด","ใส่ทุกอย่างไหม (ผัก หอม ซอส)","Sí. / Sin cebolla."],
+["es","¿Algo más?","อัลโก มาส","เอาอะไรเพิ่มไหม","No, gracias."],
+["es","¿Efectivo o tarjeta?","เอเฟกตีโบ โอ ตาร์เคตา","เงินสดหรือบัตร","Tarjeta. / Efectivo."],
+["es","Acerque su tarjeta.","อาเซร์เก ซู ตาร์เคตา","แตะบัตร"],["es","Inserte su tarjeta.","อินเซร์เต ซู ตาร์เคตา","เสียบบัตร"],
+["es","Su NIP, por favor.","ซู นิป ปอร์ ฟาบอร์","กดรหัส PIN"],
+["es","¿Quiere factura?","เกียเร ฟักตูรา","เอาใบกำกับภาษีไหม","No, gracias."],
+["es","¿Le ayudo?","เล อายูโด","ให้ช่วยอะไรไหม (ในร้าน)","Solo estoy mirando."],
+["es","¿Quiere bolsa?","เกียเร โบลซา","เอาถุงไหม","Sí. / No."]],[
+["es","Esto, por favor.","เอสโต ปอร์ ฟาบอร์","อันนี้ (ชี้)"],
+["es","La cuenta, por favor.","ลา กวยนตา ปอร์ ฟาบอร์","เช็กบิล"]]],
+["j9","9 วันแข่ง",[
+"ในงานใช้อังกฤษ คำที่ต้องฟังให้ออกคือคำเรียกชื่อ คำบอกเริ่ม และคำบอกหมดเวลา",
+"ไม่เข้าใจกติกาให้ขอเพื่อนคนไทยหรือสตาฟฟ์ที่พูดช้าๆ ได้ อย่าเดาเอง"],[
+["en","You're up next.","","คุณคนต่อไป"],
+["en","Your time starts now.","","เริ่มจับเวลาแล้ว"],
+["en","One minute left.","","เหลือ 1 นาที"],
+["en","Time's up.","","หมดเวลา"],
+["en","Please present your cup.","","ส่งแก้วได้"],
+["en","Do you need anything?","","ต้องการอะไรเพิ่มไหม"],
+["en","Congratulations, you're through to the next round!","","ยินดีด้วย ผ่านเข้ารอบต่อไป"]],[
+["en","Can you speak slowly, please?","","พูดช้าๆ หน่อยได้ไหม"],
+["en","Ready.","","พร้อมแล้ว"]]],
+["j10","10 กลับบ้าน",[
+"ไปสนามบินก่อนเวลาบิน 3 ชั่วโมง ไฟลต์ต่างประเทศ",
+"เช็กอิน: ยื่นพาสปอร์ต บอกปลายทาง Bangkok ถามให้กระเป๋าไปถึงกรุงเทพ",
+"สแกนกระเป๋า: ถอดเข็มขัด เอาโน้ตบุ๊กออก ของเหลวเกิน 100 ml ไว้กระเป๋าโหลด",
+"ต่อเครื่องเยอรมนีทำเหมือนขาไป (ขั้นที่ 4) ถึงไทยก็สบายแล้ว"],[
+["es","¿A dónde viaja?","อา ดอนเด เบียฮา","บินไปไหน","Bangkok."],
+["es","¿Cuántas maletas va a documentar?","กวันตาส มาเลตาส บา อา โดกูเมนตาร์","โหลดกระเป๋ากี่ใบ","Una. / Dos."],
+["es","Su maleta tiene sobrepeso.","ซู มาเลตา เตียเน โซเบรเปโซ","กระเป๋าน้ำหนักเกิน","¿Cuánto cuesta?"],
+["es","Quítese el cinturón y los zapatos.","กีเตเซ เอล ซินตูรอน อี ลอส ซาปาโตส","ถอดเข็มขัดกับรองเท้า"],
+["es","Saque la laptop.","ซาเก ลา แล็ปท็อป","เอาโน้ตบุ๊กออก"],
+["es","¿Trae líquidos?","ตราเอ ลีกีโดส","มีของเหลวไหม","Sí. / No."]],[
+["es","Al aeropuerto, por favor.","อัล อาเอโรปวยร์โต ปอร์ ฟาบอร์","ไปสนามบิน"],
+["en","My final destination is Bangkok.","","ปลายทางคือกรุงเทพ"]]]
+];
+const SETS={j:J,s:C,w:W};
+const all=[];
+J.forEach(([id,name,todo,hear,sayr])=>{hear.forEach((r,i)=>all.push({mode:"j",cat:id,kind:"hear",key:id+"h"+i,l:r[0],p:r[1],pr:r[2],m:r[3],re:r[4]||""}));sayr.forEach((r,i)=>all.push({mode:"j",cat:id,kind:"say",key:id+"s"+i,l:r[0],p:r[1],pr:r[2],m:r[3]}))});
+C.forEach(([id,name,tip,rows])=>rows.forEach((r,i)=>all.push({mode:"s",cat:id,key:id+i,l:r[0],p:r[1],pr:r[2],m:r[3]})));
+W.forEach(([id,name,tip,rows])=>rows.forEach((r,i)=>all.push({mode:"w",cat:id,key:"w"+id+i,l:r[0],p:r[1],pr:r[2],m:r[3]})));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode=store.get("mx-mode2","j"),catOf={j:store.get("mx-catj","j1"),s:store.get("mx-cat","top"),w:store.get("mx-catw","greet")},stars=new Set(store.get("mx-stars",[])),q="";
+if(!SETS[mode])mode="s";
+for(const m of ["j","s","w"])if(catOf[m]!=="star"&&!SETS[m].some(c=>c[0]===catOf[m]))catOf[m]=SETS[m][0][0];
+document.getElementById("nS").textContent=all.filter(x=>x.mode==="s").length;
+document.getElementById("nW").textContent=all.filter(x=>x.mode==="w").length;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic={sp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+sh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+st:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
+so:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>'};
+const chips=document.getElementById("chips"),list=document.getElementById("list"),toast=document.getElementById("toast");
+function drawChips(){
+  const cur=catOf[mode],ns=all.filter(x=>x.mode===mode&&stars.has(x.key)).length;
+  for(const b of document.querySelectorAll("#seg button"))b.setAttribute("aria-selected",b.dataset.m===mode);
+  const items=[...SETS[mode].map(c=>[c[0],c[1]]),["star","ที่บันทึกไว้ ("+ns+")"]];
+  chips.innerHTML=items.map(([id,n])=>`<button class="chip" type="button" data-c="${id}" aria-pressed="${!q&&cur===id}">${esc(n)}</button>`).join("");
+}
+function card(x){
+  const on=stars.has(x.key);
+  return `<article class="card ${x.mode}"><div>${x.kind==="hear"?`<span class="hear">เขาพูด</span>`:""}<div class="ph" lang="${x.l}">${esc(x.p)}</div>${x.pr?`<div class="pr">${esc(x.pr)}</div>`:""}<div class="mn">${esc(x.m)}</div></div>
+<span class="lg ${x.l}">${LBL[x.l]}</span>${x.re?`<div class="re">ตอบ: ${esc(x.re)}</div>`:""}
+<div class="acts"><button class="btn" type="button" data-a="sp" data-k="${x.key}">${ic.sp}ฟัง</button><button class="btn" type="button" data-a="sh" data-k="${x.key}">${ic.sh}โชว์</button><button class="btn${on?" on":""}" type="button" data-a="st" data-k="${x.key}" aria-pressed="${on}">${on?ic.st:ic.so}${on?"บันทึกแล้ว":"บันทึก"}</button></div></article>`;
+}
+function draw(){
+  drawChips();
+  let html="";
+  if(q){
+    const t=q.toLowerCase(),hit=all.filter(x=>(x.p+" "+x.pr+" "+x.m).toLowerCase().includes(t));
+    const grp=[["w","คำศัพท์"],["s","ประโยค"],["j","ทีละขั้น"]].map(([m,n])=>{const h=hit.filter(x=>x.mode===m);return h.length?`<h3>${n}</h3>`+h.map(card).join(""):""}).join("");
+    html=`<h2>ผลค้นหา "${esc(q)}"</h2>`+(hit.length?grp:`<p class="empty">ไม่เจอ ลองคำอื่นดู</p>`);
+  }else if(catOf[mode]==="star"){
+    const s=all.filter(x=>x.mode===mode&&stars.has(x.key));
+    html=`<h2>ที่บันทึกไว้</h2>`+(s.length?s.map(card).join(""):`<p class="empty">กดดาว "บันทึก" ที่${mode==="w"?"คำ":"ประโยค"}ไหนก็ได้ มันจะมารวมตรงนี้</p>`);
+  }else if(mode==="j"){
+    const i=Math.max(0,J.findIndex(c=>c[0]===catOf.j)),c=J[i],nx=J[i+1];
+    const h=all.filter(x=>x.cat===c[0]&&x.kind==="hear"),s=all.filter(x=>x.cat===c[0]&&x.kind==="say");
+    html=`<h2>${esc(c[1])}</h2><ol class="todo">${c[2].map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`
+      +(h.length?`<h3><i>ฟัง</i>เขาจะพูด / ถาม</h3>`+h.map(card).join(""):"")
+      +(s.length?`<h3><i class="say">พูด</i>เราพูด / ยื่นให้ดู</h3>`+s.map(card).join(""):"")
+      +(nx?`<button class="chip" type="button" data-next="${nx[0]}" style="margin-top:14px">ขั้นต่อไป: ${esc(nx[1])} →</button>`:"");
+  }else{
+    const S=SETS[mode],c=S.find(c=>c[0]===catOf[mode])||S[0];
+    html=`<h2>${esc(c[1])}</h2><p class="tip">${esc(c[2])}</p>`+all.filter(x=>x.cat===c[0]).map(card).join("");
+  }
+  list.innerHTML=html;
+}
+function say(msg){toast.textContent=msg;toast.classList.add("v");clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove("v"),1800)}
+function speak(x){
+  try{
+    const s=window.speechSynthesis;if(!s)throw 0;
+    s.cancel();const u=new SpeechSynthesisUtterance(x.p.replace(/\s*\/\s*/g,", "));
+    u.lang=LANG[x.l];u.rate=.85;
+    const v=s.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(x.l));if(v)u.voice=v;
+    s.speak(u);
+  }catch(e){say("เครื่องนี้เล่นเสียงไม่ได้ ใช้คำอ่านไทยแทน")}
+}
+const show=document.getElementById("show");let shown=null;
+function open(x){shown=x;document.getElementById("sBig").textContent=x.p;document.getElementById("sSm").textContent=x.m;show.classList.add("open");document.getElementById("sClose").focus()}
+function close(){show.classList.remove("open");shown=null}
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;catOf[mode]=b.dataset.c;q="";document.getElementById("q").value="";store.set({w:"mx-catw",j:"mx-catj",s:"mx-cat"}[mode],catOf[mode]);draw();window.scrollTo({top:0})});
+document.getElementById("seg").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;q="";document.getElementById("q").value="";store.set("mx-mode2",mode);draw();chips.scrollLeft=0;window.scrollTo({top:0})});
+list.addEventListener("click",e=>{
+  const n=e.target.closest("[data-next]");if(n){catOf.j=n.dataset.next;store.set("mx-catj",catOf.j);draw();window.scrollTo({top:0});return}
+  const b=e.target.closest("[data-a]");if(!b)return;const x=all.find(x=>x.key===b.dataset.k);if(!x)return;
+  if(b.dataset.a==="sp")speak(x);
+  else if(b.dataset.a==="sh")open(x);
+  else{stars.has(x.key)?stars.delete(x.key):stars.add(x.key);store.set("mx-stars",[...stars]);draw();say(stars.has(x.key)?"บันทึกแล้ว":"เอาออกแล้ว")}
+});
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim();draw()});
+document.getElementById("sClose").addEventListener("click",close);
+document.getElementById("sSpeak").addEventListener("click",()=>shown&&speak(shown));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+draw();
+}
+</script>
+</body>
+</html>
