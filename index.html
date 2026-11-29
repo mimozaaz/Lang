@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ประโยคเที่ยวเม็กซิโก</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="เม็กซิโก">
+<meta name="theme-color" content="#e4007c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -695,6 +700,7 @@ document.getElementById("sClose").addEventListener("click",close);
 document.getElementById("sSpeak").addEventListener("click",()=>shown&&speak(shown));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 draw();
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 setInterval(()=>{if(mode==="p"&&!q)list.innerHTML=drawPlan()},30000);
 }
 </script>
