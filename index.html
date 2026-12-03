@@ -656,7 +656,7 @@ function draw(){
   if(mode==="p"){list.innerHTML=drawPlan();return}
   let html="";
   if(q){
-    const t=q.toLowerCase(),hit=all.filter(x=>(x.p+" "+x.pr+" "+x.m).toLowerCase().includes(t));
+    const nz=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),t=nz(q),hit=all.filter(x=>nz(x.p+" "+x.pr+" "+x.m).includes(t));
     const grp=[["w","คำศัพท์"],["s","ประโยค"],["j","ทีละขั้น"]].map(([m,n])=>{const h=hit.filter(x=>x.mode===m);return h.length?`<h3>${n}</h3>`+h.map(card).join(""):""}).join("");
     html=`<h2>ผลค้นหา "${esc(q)}"</h2>`+(hit.length?grp:`<p class="empty">ไม่เจอ ลองคำอื่นดู</p>`);
   }else if(catOf[mode]==="star"){
